@@ -1,0 +1,16 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+terraform.tfvars
+terraform.tfvars.json
+
+# Local build output and dependencies
+**/bin/
+**/obj/
+**/node_modules/
+
+# Local environment and editor files
+.env
+.env.*
+.vscode/

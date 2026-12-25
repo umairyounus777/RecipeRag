@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: recipe_rag
+      POSTGRES_USER: recipe_rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-recipe_rag}
+    ports:
+      - "5432:5432"
+    volumes:
+      - recipe-rag-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recipe_rag -d recipe_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./src/Api
+      dockerfile: RecipeRag.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      OpenAI__ApiKey: ${OPENAI_API_KEY:-}
+      OpenAI__Model: ${OPENAI_MODEL:-gpt-6.2-astra}
+      ConnectionStrings__RecipeDatabase: Host=postgres;Port=5432;Database=recipe_rag;Username=recipe_rag;Password=${POSTGRES_PASSWORD:-recipe_rag}
+      Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-}
+      Admin__Username: ${ADMIN_USERNAME:-}
+      Admin__Password: ${ADMIN_PASSWORD:-}
+      RecipeIngestion__ApprovedDomains: ${RECIPE_INGESTION_APPROVED_DOMAINS:-}
+      RecipeIngestion__ApiKey: ${RECIPE_INGESTION_API_KEY:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./src/Web/recipe-rag-web
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    environment:
+      API_PROXY_URL: http://api:8080
+    depends_on:
+      - api
+
+volumes:
+  recipe-rag-postgres-data:

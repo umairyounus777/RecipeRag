@@ -1,0 +1,58 @@
+name: RecipeRag CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Test API
+        run: dotnet test tests/RecipeRag.Api.Tests/RecipeRag.Api.Tests.csproj --configuration Release --verbosity normal
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Web/recipe-rag-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Web/recipe-rag-web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Angular app
+        run: npm run build
+
+  infrastructure:
+    name: Terraform validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform/environments/demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.8.0
+      - name: Format Terraform configuration
+        working-directory: .
+        run: terraform fmt -recursive infra/terraform
+      - name: Initialize Terraform providers
+        run: terraform init -backend=false
+      - name: Validate Terraform configuration
+        run: terraform validate
