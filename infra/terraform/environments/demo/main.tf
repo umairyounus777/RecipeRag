@@ -13,6 +13,14 @@ provider "azurerm" {
   features {}
 }
 
+resource "azurerm_resource_provider_registration" "container_apps" {
+  name = "Microsoft.App"
+}
+
+resource "azurerm_resource_provider_registration" "postgresql" {
+  name = "Microsoft.DBforPostgreSQL"
+}
+
 resource "azurerm_resource_group" "this" {
   name     = var.resource_group_name
   location = var.location
@@ -31,6 +39,8 @@ resource "azurerm_container_app_environment" "this" {
   location                   = azurerm_resource_group.this.location
   resource_group_name        = azurerm_resource_group.this.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+
+  depends_on = [azurerm_resource_provider_registration.container_apps]
 }
 
 resource "azurerm_postgresql_flexible_server" "this" {
@@ -44,6 +54,8 @@ resource "azurerm_postgresql_flexible_server" "this" {
   sku_name                      = var.database_sku
   zone                          = "1"
   public_network_access_enabled = true
+
+  depends_on = [azurerm_resource_provider_registration.postgresql]
 }
 
 resource "azurerm_postgresql_flexible_server_database" "recipe_rag" {
