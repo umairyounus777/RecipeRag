@@ -34,15 +34,15 @@ resource "azurerm_container_app_environment" "this" {
 }
 
 resource "azurerm_postgresql_flexible_server" "this" {
-  name                   = "${var.name_prefix}-pg"
-  resource_group_name    = azurerm_resource_group.this.name
-  location               = azurerm_resource_group.this.location
-  version                = "16"
-  administrator_login    = var.database_admin_login
-  administrator_password = var.database_admin_password
-  storage_mb             = var.database_storage_mb
-  sku_name               = var.database_sku
-  zone                   = "1"
+  name                          = "${var.name_prefix}-pg"
+  resource_group_name           = azurerm_resource_group.this.name
+  location                      = azurerm_resource_group.this.location
+  version                       = "16"
+  administrator_login           = var.database_admin_login
+  administrator_password        = var.database_admin_password
+  storage_mb                    = var.database_storage_mb
+  sku_name                      = var.database_sku
+  zone                          = "1"
   public_network_access_enabled = true
 }
 
@@ -105,15 +105,42 @@ resource "azurerm_container_app" "api" {
       cpu    = 0.5
       memory = "1Gi"
 
-      env { name = "ASPNETCORE_ENVIRONMENT" value = "Production" }
-      env { name = "ConnectionStrings__RecipeDatabase" secret_name = "database-connection" }
-      env { name = "OpenAI__ApiKey" secret_name = "openai-api-key" }
-      env { name = "OpenAI__Model" value = var.openai_model }
-      env { name = "Admin__Username" value = var.admin_username }
-      env { name = "Admin__Password" secret_name = "admin-password" }
-      env { name = "RecipeIngestion__ApiKey" secret_name = "ingestion-api-key" }
-      env { name = "RecipeIngestion__ApprovedDomains" value = var.approved_recipe_domains }
-      env { name = "Cors__AllowedOrigins" value = "" }
+      env {
+        name  = "ASPNETCORE_ENVIRONMENT"
+        value = "Production"
+      }
+      env {
+        name        = "ConnectionStrings__RecipeDatabase"
+        secret_name = "database-connection"
+      }
+      env {
+        name        = "OpenAI__ApiKey"
+        secret_name = "openai-api-key"
+      }
+      env {
+        name  = "OpenAI__Model"
+        value = var.openai_model
+      }
+      env {
+        name  = "Admin__Username"
+        value = var.admin_username
+      }
+      env {
+        name        = "Admin__Password"
+        secret_name = "admin-password"
+      }
+      env {
+        name        = "RecipeIngestion__ApiKey"
+        secret_name = "ingestion-api-key"
+      }
+      env {
+        name  = "RecipeIngestion__ApprovedDomains"
+        value = var.approved_recipe_domains
+      }
+      env {
+        name  = "Cors__AllowedOrigins"
+        value = ""
+      }
     }
   }
 
@@ -122,7 +149,10 @@ resource "azurerm_container_app" "api" {
     target_port                = 8080
     transport                  = "auto"
     allow_insecure_connections = false
-    traffic_weight { percentage = 100 latest_revision = true }
+    traffic_weight {
+      percentage      = 100
+      latest_revision = true
+    }
   }
 }
 
@@ -141,7 +171,10 @@ resource "azurerm_container_app" "web" {
       image  = var.web_image
       cpu    = 0.25
       memory = "0.5Gi"
-      env { name = "API_PROXY_URL" value = "https://${azurerm_container_app.api.ingress[0].fqdn}" }
+      env {
+        name  = "API_PROXY_URL"
+        value = "https://${azurerm_container_app.api.ingress[0].fqdn}"
+      }
     }
   }
 
@@ -150,6 +183,9 @@ resource "azurerm_container_app" "web" {
     target_port                = 80
     transport                  = "auto"
     allow_insecure_connections = false
-    traffic_weight { percentage = 100 latest_revision = true }
+    traffic_weight {
+      percentage      = 100
+      latest_revision = true
+    }
   }
 }
