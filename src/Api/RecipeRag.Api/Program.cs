@@ -154,10 +154,23 @@ app.MapPost("/api/v1/recipes/search", async (RecipeSearchRequest request,
         return Results.Problem("Recipe search is not configured. Set OPENAI_API_KEY and OPENAI_MODEL for the API service.", statusCode: StatusCodes.Status503ServiceUnavailable);
 
     RecipeSearchParameters generated;
-    try { generated = await parameterGenerator.GenerateAsync(request.Query, cancellationToken); }
-    catch (HttpRequestException) { return Results.Problem("The search parameter service could not be reached.", statusCode: StatusCodes.Status502BadGateway); }
-    catch (InvalidOperationException) { return Results.Problem("The search parameter service returned an unusable response.", statusCode: StatusCodes.Status502BadGateway); }
-    catch (JsonException) { return Results.Problem("The search parameter service returned invalid JSON.", statusCode: StatusCodes.Status502BadGateway); }
+    try
+    {
+        generated = await parameterGenerator.GenerateAsync(request.Query, cancellationToken);
+    }
+    catch (HttpRequestException)
+    {
+        // Keep basic Wikibooks search available when the optional OpenAI enrichment is rate-limited or unavailable.
+        generated = new RecipeSearchParameters(request.Query.Trim(), "Recipes", 10, "en", false, null);
+    }
+    catch (InvalidOperationException)
+    {
+        generated = new RecipeSearchParameters(request.Query.Trim(), "Recipes", 10, "en", false, null);
+    }
+    catch (JsonException)
+    {
+        generated = new RecipeSearchParameters(request.Query.Trim(), "Recipes", 10, "en", false, null);
+    }
 
     if (!validator.TryValidate(generated, out var parameters, out var validationError))
         return Results.Problem(validationError, statusCode: StatusCodes.Status502BadGateway);
