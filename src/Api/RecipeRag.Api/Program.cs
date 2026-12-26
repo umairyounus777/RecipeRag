@@ -433,6 +433,8 @@ try
     var embeddings = scope.ServiceProvider.GetRequiredService<IEmbeddingProvider>();
         await db.Database.ExecuteSqlRawAsync("""
             CREATE EXTENSION IF NOT EXISTS vector;
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "SourceName" character varying(200) NOT NULL DEFAULT 'RecipeRag demo collection';
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "SourceUrl" character varying(2000);
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "CanonicalSourceUrl" character varying(2000);
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ContentHash" character varying(64);
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "LicenseInfo" character varying(1000);
