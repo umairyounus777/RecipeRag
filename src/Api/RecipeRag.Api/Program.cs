@@ -438,6 +438,7 @@ try
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ParserName" character varying(100);
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "RetrievedAt" timestamp with time zone;
             ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ReviewStatus" character varying(32) NOT NULL DEFAULT 'Published';
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "Embedding" vector(1536);
             """);
         await db.Database.MigrateAsync();
     await db.Database.OpenConnectionAsync();
