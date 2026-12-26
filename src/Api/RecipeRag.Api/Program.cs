@@ -432,6 +432,8 @@ try
     var db = scope.ServiceProvider.GetRequiredService<RecipeDbContext>();
     var embeddings = scope.ServiceProvider.GetRequiredService<IEmbeddingProvider>();
     await db.Database.MigrateAsync();
+        await db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Recipes\" ADD COLUMN IF NOT EXISTS \"ReviewStatus\" character varying(32) NOT NULL DEFAULT 'Published';");
     await db.Database.OpenConnectionAsync();
     try
     {
