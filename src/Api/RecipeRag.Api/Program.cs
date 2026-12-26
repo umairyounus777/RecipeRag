@@ -431,8 +431,14 @@ try
     {
     var db = scope.ServiceProvider.GetRequiredService<RecipeDbContext>();
     var embeddings = scope.ServiceProvider.GetRequiredService<IEmbeddingProvider>();
-        await db.Database.ExecuteSqlRawAsync(
-            "ALTER TABLE \"Recipes\" ADD COLUMN IF NOT EXISTS \"ReviewStatus\" character varying(32) NOT NULL DEFAULT 'Published';");
+        await db.Database.ExecuteSqlRawAsync("""
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "CanonicalSourceUrl" character varying(2000);
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ContentHash" character varying(64);
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "LicenseInfo" character varying(1000);
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ParserName" character varying(100);
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "RetrievedAt" timestamp with time zone;
+            ALTER TABLE "Recipes" ADD COLUMN IF NOT EXISTS "ReviewStatus" character varying(32) NOT NULL DEFAULT 'Published';
+            """);
         await db.Database.MigrateAsync();
     await db.Database.OpenConnectionAsync();
     try
