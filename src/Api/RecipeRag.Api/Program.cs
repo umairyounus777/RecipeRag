@@ -425,8 +425,10 @@ ingestion.MapPost("/review/{id:guid}/reject", async (HttpRequest http, IConfigur
     return Results.NoContent();
 });
 
-await using (var scope = app.Services.CreateAsyncScope())
+try
 {
+    await using (var scope = app.Services.CreateAsyncScope())
+    {
     var db = scope.ServiceProvider.GetRequiredService<RecipeDbContext>();
     var embeddings = scope.ServiceProvider.GetRequiredService<IEmbeddingProvider>();
     await db.Database.MigrateAsync();
@@ -465,6 +467,11 @@ await using (var scope = app.Services.CreateAsyncScope())
         recipe.Embedding = new Vector(embeddings.CreateEmbedding(EmbeddingText(recipe)));
     if (missingEmbeddings.Count > 0)
         await db.SaveChangesAsync();
+    }
+}
+catch (Exception exception)
+{
+    app.Logger.LogError(exception, "Database initialization failed; the API will remain online.");
 }
 
 app.Run();
